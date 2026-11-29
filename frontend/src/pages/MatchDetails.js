@@ -3,18 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from "../apiClient";
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Calendar, ArrowLeft, Trophy, CheckCircle } from 'lucide-react';
-
-const BACKEND_BASE_URL =
-  import.meta.env.VITE_API_URL || "https://sportsconnect-backend-ac08.onrender.com";
-
-const resolveMatchImageUrl = (image) => {
-  if (!image || image === "default-sports.jpg") return null;
-  if (image.startsWith("http://") || image.startsWith("https://")) {
-    return image;
-  }
-  const cleanPath = image.startsWith("/") ? image : `/uploads/${image}`;
-  return `${BACKEND_BASE_URL}${cleanPath}`;
-};
+import { resolveImageUrl } from "../imageUrl";
 
 export default function MatchDetails() {
   const { id } = useParams();
@@ -118,7 +107,7 @@ export default function MatchDetails() {
   const currentJoined = match.players?.length || 0;
   const maxSlots = match.maxPlayers || 10;
   const isFull = currentJoined >= maxSlots;
-  const bannerImageUrl = resolveMatchImageUrl(match.image);
+  const bannerImageUrl = resolveImageUrl(match.image);
 
   const hasJoinedAlready = match.players?.some(player => {
     const pId = typeof player === 'object' ? player._id : player;

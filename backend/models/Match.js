@@ -8,6 +8,10 @@ const MatchSchema = new mongoose.Schema(
       // Ensure these match your frontend dropdown options exactly
       enum: ["Cricket", "Football", "Badminton", "Basketball", "Chess", "Tennis", "Volleyball"],
     },
+    image: {
+      type: String,
+      default: "", // Stores https://res.cloudinary.com/... URL
+    },
     location: {
       type: String,
       required: true,

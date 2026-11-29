@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../apiClient";
+import { resolveImageUrl } from "../imageUrl";
 import { Calendar, MapPin, ArrowLeft, Image as ImageIcon, Trash2, Trophy, X, ShieldCheck, QrCode, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -167,9 +168,9 @@ export default function UpcomingEvents() {
 
                   <div>
                     <div className="h-44 w-full bg-slate-900 relative overflow-hidden border-b border-slate-50">
-                      {item.image && item.image !== "default-sports.jpg" ? (
+                      {resolveImageUrl(item.image) ? (
                         <img
-                          src={item.image}
+                          src={resolveImageUrl(item.image)}
                           alt={item.title}
                           className="w-full h-full object-cover opacity-95 group-hover:scale-102 transition-transform duration-500"
                         />

@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // REGISTER LOGIC
 exports.register = async (req, res) => {
@@ -40,9 +41,10 @@ exports.login = async (req, res) => {
         if (!isMatch) return res.status(400).json({ msg: "Invalid Credentials" });
 
         // Create JWT Token
+        if (!JWT_SECRET) throw new Error("JWT_SECRET must be set in the backend environment.");
         const token = jwt.sign(
             { id: user._id, role: user.role },
-            "your_jwt_secret", // In production, move this to .env file
+            JWT_SECRET,
             { expiresIn: '1h' }
         );
 

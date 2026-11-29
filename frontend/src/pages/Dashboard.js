@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../apiClient";
+import { resolveImageUrl } from "../imageUrl";
 import { MapPin, Calendar, Trophy, Sparkles, Image as ImageIcon, ChevronRight, AlertTriangle } from "lucide-react";
 
 function Dashboard() {
@@ -133,9 +134,9 @@ function Dashboard() {
                 <div key={t._id} className="bg-white rounded-[32px] shadow-sm hover:shadow-xl transition-all duration-500 border border-slate-200/60 overflow-hidden group flex flex-col justify-between">
                   <div>
                     <div className="relative h-48 bg-slate-900 overflow-hidden border-b border-slate-100">
-                      {t.image && t.image !== "default-sports.jpg" ? (
+                      {resolveImageUrl(t.image) ? (
                         <img 
-                          src={t.image} 
+                          src={resolveImageUrl(t.image)}
                           alt={t.title} 
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95"
                         />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import apiClient from "../apiClient";
+import { resolveImageUrl } from "../imageUrl";
 import { Users, Trophy, Calendar, Shield, Plus, Search, Trash2, X, Image as ImageIcon, CheckCircle, AlertTriangle, MapPin, Clock, Edit2, Save, Layers, Radio } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -292,8 +293,8 @@ export default function AdminDashboard() {
                             >
                               <td className="px-8 py-6">
                                 <div className="flex items-center gap-3">
-                                  {m.image && m.image !== "default-sports.jpg" ? (
-                                    <img src={m.image} alt="icon" className="w-10 h-10 rounded-lg object-cover bg-slate-100 shadow-sm" />
+                                  {resolveImageUrl(m.image) ? (
+                                    <img src={resolveImageUrl(m.image)} alt="icon" className="w-10 h-10 rounded-lg object-cover bg-slate-100 shadow-sm" />
                                   ) : (
                                     <div className="w-10 h-10 bg-slate-100 text-slate-400 flex items-center justify-center rounded-lg">
                                       <ImageIcon className="w-4 h-4" />
@@ -348,8 +349,8 @@ export default function AdminDashboard() {
               <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 15 }} className="lg:col-span-1">
                 <Card className="border-cyan-600/20 shadow-md sticky top-28">
                   <div className="relative h-40 bg-slate-900">
-                    {selectedMatchDetails.image && selectedMatchDetails.image !== "default-sports.jpg" ? (
-                      <img src={selectedMatchDetails.image} alt="Banner" className="w-full h-full object-cover opacity-70" />
+                    {resolveImageUrl(selectedMatchDetails.image) ? (
+                      <img src={resolveImageUrl(selectedMatchDetails.image)} alt="Banner" className="w-full h-full object-cover opacity-70" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-slate-500 bg-slate-900">
                         <ImageIcon className="w-10 h-10 stroke-[1]" />
@@ -516,4 +517,3 @@ function StatCard({ title, value, icon: Icon, onClick, active = false, interacti
     </div>
   );
 }
-//  admin:skrehanaskrehana48@gmail.com password: Rehana12@

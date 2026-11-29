@@ -1,24 +1,33 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
-const path = require("path");
 const Tournament = require("../models/Tournament"); 
 const User = require("../models/User"); 
-const { frontendUrl, backendUrl } = require("../utils/deploymentUrls");
+const { frontendUrl } = require("../utils/deploymentUrls");
+const cloudinary = require("../utils/cloudinary");
 
 // 👑 CONNECT TO YOUR VERIFIED HARDCODED TRANSPORTER
 const transporter = require("../utils/mailer"); 
 
-// CONFIGURE MULTER FOR TOURNAMENT POSTER UPLOADS
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/"); 
+// Keep uploads in memory so ephemeral Render disks are never used for images.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!file.mimetype || !file.mimetype.startsWith("image/")) {
+      return cb(new Error("Only image uploads are allowed"));
+    }
+    cb(null, true);
   },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname));
-  }
 });
-const upload = multer({ storage: storage });
+
+const uploadImage = (buffer) => new Promise((resolve, reject) => {
+  const stream = cloudinary.uploader.upload_stream(
+    { folder: "sportsconnect/tournaments", resource_type: "image" },
+    (error, result) => error ? reject(error) : resolve(result)
+  );
+  stream.end(buffer);
+});
 
 // =========================================================================
 // 🎟️ HELPER FUNCTION: ASYNC DIGITAL TICKET TRANSMISSION ENGINE
@@ -101,9 +110,11 @@ router.post("/create", upload.single("file"), async (req, res) => {
   try {
     const { title, sportType, location, date, time, maxPlayers, entryFee } = req.body;
 
-    let fileLocationUrl = "default-sports.jpg";
+    let fileLocationUrl = "";
     if (req.file) {
-      fileLocationUrl = `${backendUrl}/uploads/${req.file.filename}`;
+      const result = await uploadImage(req.file.buffer);
+      if (!result?.secure_url) throw new Error("Cloudinary did not return a secure image URL");
+      fileLocationUrl = result.secure_url;
     }
 
     const newTournament = new Tournament({

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import apiClient from "../apiClient";
+import { resolveImageUrl } from "../imageUrl";
 import { Link } from "react-router-dom";
 import { MapPin, Calendar, Users, Trophy, Search, ChevronRight, Image as ImageIcon, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
@@ -113,9 +114,9 @@ export default function Feed() {
                   <div>
                     {/* TOURNAMENT BANNER IMAGE HEADER */}
                     <div className="h-48 w-full bg-slate-100 relative overflow-hidden border-b border-slate-50">
-                      {match.image && match.image !== "default-sports.jpg" ? (
+                      {resolveImageUrl(match.image) ? (
                         <img
-                          src={match.image}
+                          src={resolveImageUrl(match.image)}
                           alt={match.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
