@@ -1,18 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import apiClient from "../apiClient";
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Calendar, Clock, Users, ArrowLeft, Trophy, CheckCircle, AlertTriangle } from 'lucide-react';
+import { MapPin, Calendar, ArrowLeft, Trophy, CheckCircle } from 'lucide-react';
+
+const BACKEND_BASE_URL =
+  import.meta.env.VITE_API_URL || "https://sportsconnect-backend-ac08.onrender.com";
+
+const resolveMatchImageUrl = (image) => {
+  if (!image || image === "default-sports.jpg") return null;
+  if (image.startsWith("http://") || image.startsWith("https://")) {
+    return image;
+  }
+  const cleanPath = image.startsWith("/") ? image : `/uploads/${image}`;
+  return `${BACKEND_BASE_URL}${cleanPath}`;
+};
 
 export default function MatchDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation(); 
-  
+  const location = useLocation();
+
   const [match, setMatch] = useState(null);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
-  
+
   // SUCCESS POPUP RECEIPT TICKET STATE
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
@@ -45,12 +57,12 @@ export default function MatchDetails() {
       navigate("/login");
       return;
     }
-  
+
     setRegistering(true);
     try {
       await apiClient.post(`/api/matches/${id}/register`, { userId });
       setShowSuccessModal(true);
-      fetchMatchDetails(); 
+      fetchMatchDetails();
     } catch (err) {
       console.error("Registration failed silently:", err.response?.data?.error || err.message);
     } finally {
@@ -67,7 +79,7 @@ export default function MatchDetails() {
       });
 
       if (hasJoined) {
-        navigate("/upcoming-events"); 
+        navigate("/upcoming-events");
       }
     }
   }, [match, userId, username, navigate, isFromAdmin]);
@@ -106,11 +118,12 @@ export default function MatchDetails() {
   const currentJoined = match.players?.length || 0;
   const maxSlots = match.maxPlayers || 10;
   const isFull = currentJoined >= maxSlots;
-  
+  const bannerImageUrl = resolveMatchImageUrl(match.image);
+
   const hasJoinedAlready = match.players?.some(player => {
     const pId = typeof player === 'object' ? player._id : player;
     return (
-      (userId && String(pId) === String(userId)) || 
+      (userId && String(pId) === String(userId)) ||
       (username && String(pId) === String(username)) ||
       (player && String(player) === String(username))
     );
@@ -121,18 +134,18 @@ export default function MatchDetails() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans pt-24 pb-12 p-6 md:p-12">
       <div className="max-w-3xl mx-auto space-y-6">
-        
-        {/* 👑 ACCESSIBLE DYNAMIC BACK NAVIGATION BAR */}
+
+        {/* ACCESSIBLE DYNAMIC BACK NAVIGATION BAR */}
         {isFromAdmin ? (
-          <button 
-            onClick={() => navigate(-1)} // 👑 Using history back-track to completely avoid route mismatches
+          <button
+            onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-xs font-black uppercase text-cyan-600 hover:text-slate-900 transition-colors bg-transparent border-none outline-none cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Admin Preview
           </button>
         ) : (
-          <button 
-            onClick={() => navigate("/feed")} 
+          <button
+            onClick={() => navigate("/feed")}
             className="flex items-center gap-2 text-xs font-black uppercase text-slate-500 hover:text-cyan-500 transition-colors bg-transparent border-none outline-none cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Feed
@@ -141,8 +154,8 @@ export default function MatchDetails() {
 
         <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
           <div className="relative h-64 bg-slate-900">
-            {match.image && match.image !== "default-sports.jpg" ? (
-              <img src={match.image} alt="Banner" className="w-full h-full object-cover opacity-80" />
+            {bannerImageUrl ? (
+              <img src={bannerImageUrl} alt="Banner" className="w-full h-full object-cover opacity-80" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-slate-500 bg-slate-800">
                 <Trophy className="w-12 h-12 stroke-[1]" />
@@ -180,15 +193,15 @@ export default function MatchDetails() {
                 <span className="text-slate-800">{currentJoined} / {maxSlots} Spots Taken</span>
               </div>
               <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full rounded-full transition-all duration-500 ${isFull && !hasJoinedAlready ? 'bg-red-500' : 'bg-cyan-600'}`} 
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${isFull && !hasJoinedAlready ? 'bg-red-500' : 'bg-cyan-600'}`}
                   style={{ width: `${Math.min((currentJoined / maxSlots) * 100, 100)}%` }}
                 />
               </div>
             </div>
 
             {hasJoinedAlready ? (
-              <button 
+              <button
                 onClick={handleLeaveAction}
                 disabled={registering || isEventPast}
                 className={`w-full py-4 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg transition-all active:scale-[0.98] ${
@@ -198,7 +211,7 @@ export default function MatchDetails() {
                 {registering ? 'Processing Cancellation...' : isEventPast ? 'Match Completed (Locked)' : 'Cancel My Slot / Leave Match 🏃'}
               </button>
             ) : (
-              <button 
+              <button
                 onClick={handleRegisterAction}
                 disabled={registering || isFull}
                 className={`w-full py-4 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg transition-all active:scale-[0.98] ${
@@ -234,7 +247,7 @@ export default function MatchDetails() {
                 </div>
               </div>
 
-              <button 
+              <button
                 onClick={() => {
                   setShowSuccessModal(false);
                   if (isFromAdmin) {
@@ -242,7 +255,7 @@ export default function MatchDetails() {
                   } else {
                     navigate("/feed");
                   }
-                }} 
+                }}
                 className="w-full bg-slate-900 text-white py-4 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-cyan-600 transition-colors"
               >
                 {isFromAdmin ? "Return To Admin Preview" : "Return To Match Feed"}
