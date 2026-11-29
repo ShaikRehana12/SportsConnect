@@ -1,12 +1,19 @@
-const transporter = require("./mailer"); 
+const transporter = require("./mailer");
 
 const sendTicketEmail = async (userEmail, userName, matchDetails) => {
   try {
     const eventTitle = matchDetails?.title || "Tournament Match";
     const eventDate = matchDetails?.date || "Scheduled Date";
-    const eventTime = matchDetails?.time ? `@ ${matchDetails.time}` : '';
+    const eventTime = matchDetails?.time ? `@ ${matchDetails.time}` : "";
     const eventLocation = matchDetails?.location || "Sports Connect Arena";
-    const rosterId = matchDetails?._id ? matchDetails._id.toString().substring(18).toUpperCase() : "PENDING";
+    const rosterId = matchDetails?._id
+      ? matchDetails._id.toString().substring(18).toUpperCase()
+      : "PENDING";
+
+    const senderEmail =
+      process.env.BREVO_SENDER_EMAIL ||
+      process.env.EMAIL_USER ||
+      "sportsconnectteamindia@gmail.com";
 
     const htmlContent = `
       <div style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; padding: 40px 10px; margin: 0; min-width: 100%;">
@@ -69,12 +76,12 @@ const sendTicketEmail = async (userEmail, userName, matchDetails) => {
     `;
 
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      from: `"SportsConnect" <${senderEmail}>`,
       to: userEmail,
       subject: `🎟️ Roster Ticket Secured: ${eventTitle}`,
-      html: htmlContent, 
+      html: htmlContent,
     });
-    
+
     console.log(`✅ Digital pass ticket safely pushed to inbox for: ${userEmail}`);
   } catch (error) {
     console.error("❌ Ticket processing failed:", error.message);
