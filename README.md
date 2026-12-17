@@ -1,6 +1,3 @@
-# 🏆 Professional SportsConnect README
-
-
 # 🏆 SportsConnect
 
 ### Full-Stack Sports Tournament Management Platform
